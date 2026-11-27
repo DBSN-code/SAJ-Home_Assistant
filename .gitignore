@@ -32,3 +32,6 @@ playwright/
 # Gemini/Antigravity metadata
 .gemini/
 
+
+# Installed dashboard and site-specific Lovelace configuration (local only).
+/dashboard/

@@ -1,0 +1,27 @@
+title: Energia solar
+views:
+  - title: Geração
+    path: geracao
+    type: panel
+    cards:
+      - type: custom:saj-solar-card
+        plant_power: sensor.usina_exemplo_potencia_total
+        plant_today: sensor.usina_exemplo_energia_hoje
+        plant_total: sensor.usina_exemplo_energia_total
+        inverters:
+          - title: Microinversor A
+            power: sensor.exemplo_a_potencia
+            energy: sensor.exemplo_a_energia_hoje
+            panels:
+              - sensor.exemplo_a_pv1
+              - sensor.exemplo_a_pv2
+              - sensor.exemplo_a_pv3
+              - sensor.exemplo_a_pv4
+          - title: Microinversor B
+            power: sensor.exemplo_b_potencia
+            energy: sensor.exemplo_b_energia_hoje
+            panels:
+              - sensor.exemplo_b_pv1
+              - sensor.exemplo_b_pv2
+              - sensor.exemplo_b_pv3
+              - sensor.exemplo_b_pv4

@@ -4,9 +4,9 @@
 [![HA Version](https://img.shields.io/badge/HA-2024.1%2B-blue.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Integração nativa para monitorar micro inversores **SAJ** via portal [iop.saj-electric.com](https://iop.saj-electric.com) no Home Assistant.
+Monitore a geração da sua usina e de seus microinversores SAJ no Home Assistant com os dados do portal SAJ IOP. A integração fornece sensores de potência e energia e, nos modelos M2 monitorados, leituras por entrada fotovoltaica.
 
-> Comunicação direta com a API REST do portal SAJ — sem scraping, sem Selenium, sem add-ons extras.
+Você pode montar seu próprio painel ou usar a **dashboard modular sugerida**, com cartões por microinversor, geração por período e histórico detalhado por placa. [Ver a prévia e o guia de instalação](examples/energia-solar/README.md)
 
 ---
 
@@ -17,7 +17,7 @@ Integração nativa para monitorar micro inversores **SAJ** via portal [iop.saj-
 | **Por Inversor** | Potência atual (W), Energia hoje/mês/ano/total (kWh), Tensão/Corrente/Frequência da rede, Status, Receita do dia |
 | **Planta (agregado)** | Potência total, Pico de potência, Energia hoje/total, Dispositivos online, Receita hoje/total |
 
-- ⚡ **10 sensores por inversor + 8 da planta**, criados automaticamente
+- ⚡ **10 sensores por inversor + 8 da planta**, além de quatro entradas PV por microinversor M2 monitorado, criados automaticamente
 - 🔋 Compatível com o **Energy Dashboard** do HA
 - 🌐 Traduções em **Português (BR)** e **Inglês**
 - 🔒 Autenticação segura (AES-ECB + JWT)
@@ -28,16 +28,16 @@ Integração nativa para monitorar micro inversores **SAJ** via portal [iop.saj-
 Testado com:
 - **SAJ M2-2.25K-S4** (Micro Inversor)
 
-Deve funcionar com qualquer dispositivo registrado no portal iop.saj-electric.com.
+Em outros modelos, os sensores disponíveis dependem dos campos retornados pelo portal.
 
 ---
 
 ## 📦 Instalação via HACS
 
-### Repositório Privado (Custom)
+### Repositório personalizado
 
 1. Abra o **HACS** no Home Assistant
-2. Vá em **Integrações** → menu ⋮ → **Repositórios personalizados**
+2. Abra o menu **⋮ → Repositórios personalizados**
 3. Adicione a URL do repositório:
    ```
    https://github.com/DBSN-code/SAJ-Home_Assistant
@@ -88,6 +88,12 @@ Deve funcionar com qualquer dispositivo registrado no portal iop.saj-electric.co
 | Receita hoje | - | R$ |
 
 ---
+
+## Dashboard sugerida
+
+O exemplo configura uma usina e uma lista de microinversores M2. Adicione um bloco por aparelho para mostrar suas quatro entradas PV, energia do dia e horário da última leitura. As abas **Dia, Semana, Mês e Acumulado** acompanham a geração da usina. O histórico por data permite comparar potência, tensão e corrente das placas em um gráfico e em uma tabela.
+
+A dashboard é opcional e usa as entidades da sua instalação. O exemplo público contém nomes fictícios e uma prévia com dados simulados. [Guia de aplicação](examples/energia-solar/README.md) · [Modelo YAML](examples/energia-solar/dashboard.yaml) · [Cartão JavaScript](examples/energia-solar/saj-solar-card.js)
 
 ## 🏗️ Arquitetura
 

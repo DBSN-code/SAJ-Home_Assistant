@@ -20,7 +20,7 @@ import string
 import random
 import time
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 import aiohttp
@@ -486,6 +486,28 @@ class SAJApi:
         return await self._api_get("monitor/device/getOneDeviceInfo", {
             "deviceSn": device_sn,
         })
+
+    async def get_pv_history(self, device_sn: str, stamp: datetime) -> list[dict]:
+        """Read the M2 inverter table for a fixed plant-local day and cutoff."""
+        day = stamp.date().isoformat()
+        params = {
+            "deviceSn": device_sn, "deviceType": 0, "timeStr": day,
+            "startTime": f"{day} 00:00:00", "endTime": stamp.isoformat(sep=" "),
+            "pageSize": 100,
+        }
+        rows = []
+        for page in range(1, 21):
+            data = await self._api_v2_post("monitor/deviceData/findRawdataPageList",
+                                           {**params, "pageNo": page})
+            batch = data.get("list")
+            if not isinstance(batch, list) or not isinstance(data.get("total"), int):
+                raise SAJApiError("Invalid PV history page")
+            rows.extend(batch)
+            if len(rows) == data["total"]:
+                return rows
+            if not batch or len(rows) > data["total"]:
+                break
+        raise SAJApiError("Incomplete PV history")
 
     async def get_device_base_info(self, device_sn: str) -> dict[str, Any]:
         """Get base/static info for a device (model, firmware, etc.)."""

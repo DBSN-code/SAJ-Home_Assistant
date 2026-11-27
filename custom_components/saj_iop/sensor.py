@@ -23,6 +23,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, CONF_PLANT_UID, CONF_PLANT_NAME, RUNNING_STATE_MAP
 from .coordinator import SAJDataUpdateCoordinator
+from .pv import channels, number, sample_time
 from .entity import SAJDeviceEntity, SAJPlantEntity
 
 
@@ -230,6 +231,9 @@ async def async_setup_entry(
         for device_sn in coordinator.data.get("devices", {}):
             for description in DEVICE_SENSORS:
                 entities.append(SAJDeviceSensor(coordinator, description, device_sn))
+            device = coordinator.data["devices"][device_sn]
+            if coordinator.monitors_inputs(device_sn, device.get("list_data", {})):
+                entities.extend(SAJPanelSensor(coordinator, device_sn, index) for index in range(1, 5))
 
     async_add_entities(entities)
 
@@ -254,6 +258,40 @@ class SAJDeviceSensor(SAJDeviceEntity, SensorEntity):
         return self.entity_description.value_fn(
             self._list_data, self._detail_data, self._stats_data
         )
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        if self.entity_description.key == "power_now":
+            stamp = sample_time(self._stats_data.get("dataTime"))
+            return {"saj_sample_time": stamp.isoformat() if stamp else None}
+        return None
+
+
+class SAJPanelSensor(SAJDeviceEntity, SensorEntity):
+    """One numbered DC input, with diagnostics from the same sample."""
+
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+
+    def __init__(self, coordinator, device_sn: str, index: int):
+        super().__init__(coordinator, device_sn)
+        self.index = index
+        self._attr_unique_id = f"{device_sn}_pv{index}_power"
+        self._attr_name = f"PV{index}"
+
+    @property
+    def native_value(self):
+        return number(channels(self._stats_data).get(self.index, {}).get("pvpower"))
+
+    @property
+    def extra_state_attributes(self):
+        row = channels(self._stats_data).get(self.index, {})
+        return {
+            "voltage": number(row.get("pvvolt")),
+            "current": number(row.get("pvcurr")),
+            **self._device_data.get("panel_energy", {}).get(self.index, {}),
+        }
 
 
 class SAJPlantSensor(SAJPlantEntity, SensorEntity):
