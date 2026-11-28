@@ -8,6 +8,8 @@ Monitore a geração da sua usina e de seus microinversores SAJ no Home Assistan
 
 Você pode montar seu próprio painel ou usar a **dashboard modular sugerida**, com cartões por microinversor, geração por período e histórico detalhado por placa. [Ver a prévia e o guia de instalação](examples/energia-solar/README.md)
 
+![Dashboard de energia solar com dois microinversores, potência por placa e gráfico de geração diária. Dados simulados.](examples/energia-solar/previa.png)
+
 ---
 
 ## ✨ Recursos
